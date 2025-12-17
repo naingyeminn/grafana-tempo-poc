@@ -28,7 +28,9 @@ scalable-single-binary_k6-tracing_1   /k6-tracing run /example-s ...   Up
 scalable-single-binary_minio_1        sh -euc mkdir -p /data/tem ...   Up      9000/tcp,                                      
                                                                                0.0.0.0:9001->9001/tcp,:::9001->9001/tcp       
 scalable-single-binary_prometheus_1   /bin/prometheus --config.f ...   Up      9090/tcp                                       
-scalable-single-binary_tempo1_1       /tempo -target=scalable-si ...   Up      0.0.0.0:3200->3200/tcp,:::3200->3200/tcp       
+scalable-single-binary_tempo1_1       /tempo -target=scalable-si ...   Up      0.0.0.0:3200->3200/tcp,:::3200->3200/tcp,      
+                                                                               0.0.0.0:4317->4317/tcp,:::4317->4317/tcp,      
+                                                                               0.0.0.0:4318->4318/tcp,:::4318->4318/tcp       
 scalable-single-binary_tempo2_1       /tempo -target=scalable-si ...   Up                                                     
 scalable-single-binary_tempo3_1       /tempo -target=scalable-si ...   Up                                                     
 scalable-single-binary_vulture_1      /tempo-vulture -prometheus ...   Up 

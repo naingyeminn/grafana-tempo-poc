@@ -237,4 +237,85 @@ Vulture is a monitoring component that validates Tempo functionality.
 6. **Monitoring**: End-to-end system validation
 7. **Clustering**: Distributed deployment patterns
 
+## Troubleshooting k6-tracing Connection Issues
+
+If you're seeing connection errors like:
+```
+{"error":"rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 172.19.0.8:4317: connect: connection refused\"","interval":"23.383317282s"}
+```
+
+This indicates that the k6-tracing service cannot connect to Tempo's OTLP gRPC receiver. Here are steps to diagnose and resolve this issue:
+
+### 1. Check Tempo Container Status
+
+Ensure all Tempo containers are running properly:
+```console
+docker compose ps | grep tempo
+```
+
+All Tempo containers should show "Up" status.
+
+### 2. Verify Port Configuration
+
+Check that port 4317 is properly exposed on tempo1:
+```console
+docker compose port tempo1 4317
+```
+
+This should return the mapped port (typically 4317:4317).
+
+### 3. Check Tempo Logs
+
+Examine Tempo logs for any initialization errors:
+```console
+docker compose logs tempo1 | grep -i error
+```
+
+Look for errors related to receiver initialization or port binding.
+
+### 4. Verify Receiver Configuration
+
+Ensure the OTLP gRPC receiver is properly configured in the Tempo config:
+- Check that `otlp.grpc.endpoint` is set to `0.0.0.0:4317`
+- Verify that the receiver is not commented out
+
+### 5. Network Connectivity Test
+
+Test connectivity from k6-tracing to tempo1 on port 4317:
+```console
+docker compose exec k6-tracing nc -zv tempo1 4317
+```
+
+### 6. Restart Services
+
+Sometimes restarting the services resolves timing issues:
+```console
+docker compose restart tempo1
+docker compose restart k6-tracing
+```
+
+Wait a few moments after restarting for services to initialize.
+
+### 7. Check for Port Conflicts
+
+Ensure no other processes are using port 4317 on the host:
+```console
+sudo netstat -tlnp | grep :4317
+```
+
+### 8. Timing Issues
+
+If Tempo takes time to initialize, k6-tracing might attempt connections before Tempo is ready. The service should automatically retry, but you can restart k6-tracing after confirming Tempo is fully up:
+```console
+docker compose restart k6-tracing
+```
+
+### Common Solutions
+
+1. **Increase Wait Time**: Allow more time for Tempo to initialize before expecting connections
+2. **Restart Services**: Restart both tempo1 and k6-tracing services
+3. **Check Firewall**: Ensure Docker networking is not blocked by host firewall
+4. **Resource Constraints**: Ensure sufficient memory and CPU for Tempo containers
+
+
 This setup provides a complete foundation for understanding and experimenting with distributed tracing concepts in a realistic environment that mirrors production architectures while remaining simple enough for learning and development purposes.

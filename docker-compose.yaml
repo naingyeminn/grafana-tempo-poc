@@ -1,5 +1,4 @@
 services:
-
   tempo1:
     image: grafana/tempo:latest
     command: "-target=scalable-single-binary -config.file=/etc/tempo.yaml"
@@ -14,6 +13,8 @@ services:
       - minio
     ports:
       - 3200:3200
+      - 4317:4317
+      - 4318:4318
 
   tempo2:
     image: grafana/tempo:latest
